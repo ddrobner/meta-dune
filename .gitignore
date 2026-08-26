@@ -1,0 +1,19 @@
+# Python compiled files
+*.pyc
+*.pyo
+*.pyd
+
+# BitBake local data and logs
+*.lock
+*.log
+state/
+tmp/
+
+# Editor and IDE backups
+*~
+.#*
+.swp
+.swo
+.vscode/
+.idea/
+
