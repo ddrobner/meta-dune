@@ -19,7 +19,10 @@ Run 'bitbake-layers add-layer meta-dune'
 II. Packages
 ========
 
-sfp-init: Contains an init script and service to fix macb initialization issues
-with Marvell 88E1111 PHY chips commonly found in RJ45 ethernet modules.
-Configure the I2C bus and network interface with the variables `SFPFIX_I2C_BUS`
-and `SFPFIX_IFACE` in `local.conf` 
+sfp-init: Contains an init script to fix macb initialization issues with
+Marvell 88E1111 PHY chips commonly found in RJ45 ethernet modules.
+The recipe automatically installs either a systemd service or a SysV init
+script depending on the `systemd` / `sysvinit` entries in `DISTRO_FEATURES`.
+Configure the I2C bus with `SFPFIX_I2C_BUS` in `local.conf`. The network
+interface name `SFPFIX_IFACE` defaults to `end1` for systemd builds and to
+`eth1` for SysV/busybox builds; set it explicitly to override. 

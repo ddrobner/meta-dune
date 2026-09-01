@@ -10,6 +10,12 @@ SLEEP_TIME=0.2
 # Pull interface from argument
 IFACE="${ARG_STRING#*-}"
 
+# Validate that an argument of the form "<I2C_BUS>-<IFACE>" was provided
+if [ -z "${ARG_STRING%%-*}" ] || [ -z "${IFACE}" ]; then
+    echo "Usage: $0 <I2C_BUS>-<IFACE>  (e.g. 3-eth1)" >&2
+    exit 1
+fi
+
 retry_command() {
     local max_attempts=2
     local delay_seconds=2
@@ -30,7 +36,7 @@ retry_command() {
                 return 1
             fi
         fi
-        ((attempt++))
+        attempt=$((attempt + 1))
     done
 }
 
@@ -49,7 +55,7 @@ if [ "$PHY_ID" = "0x01 0x41" ]; then
     sleep $SLEEP_TIME
 
     # Advertise 10/100M Full/Half
-    retry_command i2cset -y $I2C_BUS $PHY_ADDR 0x04 0xe10d w
+    # retry_command i2cset -y $I2C_BUS $PHY_ADDR 0x04 0xe10d w
 
     sleep $SLEEP_TIME
 
@@ -59,9 +65,6 @@ if [ "$PHY_ID" = "0x01 0x41" ]; then
     # Allow PHY PLLs and copper autoneg to stabilize
     # Set link to down so systemd doesn't think it's up
     sleep 5
-
-    # Reconfigure interface so systemd takes over
-    networkctl reconfigure ${IFACE}
     echo "SFP PHY initialization complete."
 else
     echo "No Marvell PHY detected on I2C bus $I2C_BUS (ID: '$PHY_ID'). Skipping reset."
